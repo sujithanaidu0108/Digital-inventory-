@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>StockPilot | Inventory & Sales</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <div class="login-brand"><span class="brand-mark">S</span><div><strong>StockPilot</strong><small>INVENTORY MANAGER</small></div></div>
+      <p class="eyebrow">WELCOME BACK</p><h1>Sign in to your store</h1><p class="login-subtitle">Choose your account type to continue.</p>
+      <div class="login-tabs"><button type="button" class="login-tab active" data-role="admin">Admin</button><button type="button" class="login-tab" data-role="employee">Employee</button></div>
+      <input type="hidden" id="loginRole" value="admin">
+      <label class="field-label" for="loginUsername">Username</label><input class="full-input" id="loginUsername" autocomplete="username" placeholder="Enter username" required>
+      <div id="passwordWrap"><label class="field-label" for="loginPassword">Password</label><input class="full-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter admin password"></div>
+      <button class="primary-btn wide" type="submit">Sign in</button>
+      <p class="login-hint" id="loginHint">Demo admin: <b>admin</b> / <b>Admin@123</b></p>
+      <p class="login-error" id="loginError" aria-live="polite"></p>
+    </form>
+  </section>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><span>StockPilot<small>INVENTORY MANAGER</small></span></div>
+    <nav>
+      <button class="nav-link active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav-link" data-page="inventory">▤ <span>Inventory</span></button>
+      <button class="nav-link" data-page="billing">▣ <span>New sale / Billing</span></button>
+      <button class="nav-link admin-only" data-page="sales">◷ <span>Sales history</span></button>
+      <button class="nav-link admin-only" data-page="reports">▥ <span>Reports</span></button>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span> Local demo mode<br><small id="sidebarUser">Not signed in</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div><p class="eyebrow">STORE MANAGEMENT</p><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="top-actions"><span class="today" id="today"></span><span class="signed-user" id="signedUser"></span><button class="logout-btn" id="logoutBtn">Log out</button><span class="avatar" id="userAvatar">A</span></div>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <div class="welcome"><div><p class="eyebrow light">YOUR BUSINESS AT A GLANCE</p><h2>Good business starts with<br>clear numbers.</h2><p>Track stock, manage sales and keep your shop moving.</p></div><div class="welcome-icon">▥</div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-label">Total products</span><strong id="statProducts">0</strong><small>Products in catalogue</small></article>
+        <article class="stat-card"><span class="stat-label">Units in stock</span><strong id="statUnits">0</strong><small>Across all products</small></article>
+        <article class="stat-card"><span class="stat-label">Today's sales</span><strong id="statToday">₹0.00</strong><small>Completed bills</small></article>
+        <article class="stat-card"><span class="stat-label">Total revenue</span><strong id="statRevenue">₹0.00</strong><small>All recorded sales</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel admin-only"><div class="panel-head"><div><h3>Recent sales</h3><p>Your latest transactions</p></div><button class="text-btn" data-go="sales">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items</th><th>Total</th></tr></thead><tbody id="recentSales"></tbody></table></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Stock alerts</h3><p>Products needing attention</p></div><span class="pill warning" id="alertCount">0 alerts</span></div><div id="dashboardAlerts" class="alert-list"></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><h3>Sales overview</h3><p>Revenue from the latest 7 days</p></div></div><div class="chart" id="salesChart"></div></article>
+    </section>
+
+    <section class="page" id="inventory">
+      <div class="section-toolbar"><div><h2>Product inventory</h2><p>Add products and keep stock quantities updated.</p></div><button class="primary-btn admin-only" id="addProductBtn">＋ Add product</button></div>
+      <div class="panel">
+        <div class="filters"><input id="productSearch" type="search" placeholder="Search product or category…"><select id="categoryFilter"><option value="">All categories</option></select><select id="stockFilter"><option value="">All stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Quantity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div>
+        <p class="table-note" id="productCount"></p>
+      </div>
+    </section>
+
+    <section class="page" id="billing">
+      <div class="section-toolbar"><div><h2>Create a bill</h2><p>Select products, set quantities and complete the sale.</p></div></div>
+      <div class="billing-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Choose products</h3><p>Tap Add to put an item in the bill</p></div></div><input class="full-input" id="billSearch" type="search" placeholder="Search products…"><div id="billProducts" class="product-picker"></div></article>
+        <article class="panel cart-panel"><div class="panel-head"><div><h3>Current bill</h3><p id="cartCount">0 items</p></div><button class="text-btn" id="clearCart">Clear</button></div><div id="cartItems" class="cart-items"></div><label class="field-label" for="discountInput">Discount (₹)</label><input id="discountInput" class="full-input" type="number" min="0" value="0"><div class="totals"><div><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div><div><span>Discount</span><strong id="discountDisplay">₹0.00</strong></div><div class="grand-total"><span>Total payable</span><strong id="grandTotal">₹0.00</strong></div></div><button class="primary-btn wide" id="completeSale">Complete sale</button><p class="muted tiny">Completing a sale deducts the sold quantities from stock.</p></article>
+      </div>
+    </section>
+
+    <section class="page" id="sales">
+      <div class="section-toolbar"><div><h2>Sales history</h2><p>Review completed transactions.</p></div><button class="secondary-btn" id="exportSales">↓ Export CSV</button></div>
+      <article class="panel"><div class="filters"><input id="salesSearch" type="search" placeholder="Search invoice number…"></div><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date & time</th><th>Items</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Action</th></tr></thead><tbody id="salesRows"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="reports">
+      <div class="section-toolbar"><div><h2>Business reports</h2><p>A quick view of product and sales performance.</p></div></div>
+      <div class="stats-grid report-stats"><article class="stat-card"><span class="stat-label">Average bill value</span><strong id="avgBill">₹0.00</strong></article><article class="stat-card"><span class="stat-label">Low-stock products</span><strong id="lowCount">0</strong></article><article class="stat-card"><span class="stat-label">Out-of-stock products</span><strong id="outCount">0</strong></article><article class="stat-card"><span class="stat-label">Transactions</span><strong id="transactionCount">0</strong></article></div>
+      <div class="content-grid"><article class="panel"><div class="panel-head"><div><h3>Top-selling products</h3><p>By units sold</p></div></div><div id="topProducts" class="rank-list"></div></article><article class="panel"><div class="panel-head"><div><h3>Stock valuation</h3><p>Current quantity × selling price</p></div></div><strong class="big-number" id="stockValue">₹0.00</strong><p class="muted">Estimated retail value of current inventory.</p></article></div>
+    </section>
+    <footer>StockPilot · Digital Inventory and Sales Management System</footer>
+  </main>
+
+  <dialog id="productDialog">
+    <form id="productForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">PRODUCT DETAILS</p><h2 id="dialogTitle">Add product</h2></div><button type="button" class="close-btn" id="closeDialog">×</button></div>
+      <input type="hidden" id="productId">
+      <label class="field-label" for="productName">Product name</label><input class="full-input" id="productName" required maxlength="70" placeholder="e.g. Notebook">
+      <label class="field-label" for="productCategory">Category</label><input class="full-input" id="productCategory" required maxlength="40" placeholder="e.g. Stationery">
+      <div class="two-fields"><div><label class="field-label" for="productPrice">Selling price (₹)</label><input class="full-input" id="productPrice" type="number" min="0.01" step="0.01" required></div><div><label class="field-label" for="productQty">Quantity</label><input class="full-input" id="productQty" type="number" min="0" step="1" required></div></div>
+      <label class="field-label" for="productThreshold">Low-stock threshold</label><input class="full-input" id="productThreshold" type="number" min="0" step="1" value="5" required>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" id="cancelDialog">Cancel</button><button type="submit" class="primary-btn">Save product</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
